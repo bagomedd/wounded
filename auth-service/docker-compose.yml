@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: .
+    container_name: auth-backend
+    command: sh -c "until nc -z postgres 5432; do sleep 1; done; node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js && node dist/main.js"
+    env_file:
+      - .env
+    ports:
+      - '7001:7001'
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: auth-postgres-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${AUTH_DB_DATABASE}
+      POSTGRES_USER: ${AUTH_DB_USERNAME}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

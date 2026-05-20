@@ -1,0 +1,15 @@
+services:
+  backend:
+    build: .
+    container_name: streaming-backend
+    command: node dist/main.js
+    env_file:
+      - .env
+    ports:
+      - '7005:7005'
+    networks:
+      - music-network
+
+networks:
+  music-network:
+    external: true

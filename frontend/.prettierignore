@@ -1,0 +1,6 @@
+node_modules
+dist-react
+dist-electron
+build
+dist
+*.min.js

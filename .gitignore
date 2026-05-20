@@ -1,0 +1,88 @@
+# Зависимости (Node.js)
+**/node_modules/
+**/node_modules/**/*
+
+# Логи
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
+**/lerna-debug.log*
+
+# Кэши
+**/.cache/
+**/.parcel-cache/
+**/.next/
+**/out/
+**/.nuxt/
+**/.output/
+**/dist/
+**/build/
+**/.vite/
+
+# npm / yarn / pnpm
+**/package-lock.json
+**/yarn.lock
+**/pnpm-lock.yaml
+**/.npm/
+**/.yarn/
+**/.pnp/
+**/.pnp.js
+**/.pnp.cjs
+
+# TypeScript
+**/*.tsbuildinfo
+**/tsconfig.tsbuildinfo
+
+# IDE и редакторы
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Файлы покрытия кода
+**/coverage/
+**/.nyc_output/
+**/lcov.info
+
+# Временные файлы
+*.tmp
+*.temp
+*.log
+*.bak
+*.cache
+
+# Docker (если используются локальные volume)
+**/data/
+**/uploads/
+**/temp-uploads/
+
+# SSL сертификаты (локальные)
+**/*.pem
+**/*.crt
+**/*.key
+**/*.cert
+
+# Файлы отладки
+**/debug.log
+**/chrome-user-data/
+
+# Миграции и временные БД
+**/*.sqlite
+**/*.db
+**/*.db-journal
+
+# Прекоммит хуки (если не хотим хранить)
+**/.husky/_
+
+# Сборки специфичные для платформ
+**/Desktop.ini
+**/$RECYCLE.BIN/

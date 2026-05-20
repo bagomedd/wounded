@@ -1,0 +1,484 @@
+openapi: 3.1.0
+info:
+    title: Music Service API
+    version: 1.0.0
+    description: API сервиса для загрузки музыки, управления плейлистами и избранным
+
+servers:
+    - url: /api
+
+security:
+    - bearerAuth: []
+
+paths:
+    /music/uploads:
+        post:
+            summary: Загрузка трека
+            description: Загрузка аудиофайла (mp3, wav < 20MB)
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required: [title, file]
+                            properties:
+                                title:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 32
+                                    description: Название трека
+                                file:
+                                    type: string
+                                    format: binary
+                                    description: Аудиофайл
+            responses:
+                "201":
+                    description: Трек успешно загружен
+                "202":
+                    description: Принят в обработку (например, транскодирование)
+                "400":
+                    description: Ошибка валидации
+                "401":
+                    description: Не авторизован
+
+    /music/uploads/{trackId}:
+        delete:
+            summary: Удаление трека
+            parameters:
+                - $ref: "#/components/parameters/TrackId"
+            responses:
+                "204":
+                    description: Трек удалён
+                "404":
+                    description: Трек не найден
+                "401":
+                    description: Не авторизован
+
+    /music/me/uploads:
+        get:
+            summary: Получить свои загруженные треки
+            responses:
+                "200":
+                    description: Список загруженных треков
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    tracks:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Track"
+                "401":
+                    description: Не авторизован
+
+    /music/{userId}/uploads:
+        get:
+            summary: Получить загруженные треки пользователя
+            parameters:
+                - $ref: "#/components/parameters/UserId"
+            responses:
+                "200":
+                    description: Список треков пользователя
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    tracks:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Track"
+                "401":
+                    description: Не авторизован
+                "403":
+                    description: Доступ запрещён
+
+    /music/me/favorites:
+        post:
+            summary: Добавить трек в избранное
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [trackId]
+                            properties:
+                                trackId:
+                                    $ref: "#/components/schemas/UUID"
+            responses:
+                "201":
+                    description: Добавлено в избранное
+                "409":
+                    description: Уже в избранном
+                "401":
+                    description: Не авторизован
+
+        get:
+            summary: Получить список избранного
+            responses:
+                "200":
+                    description: Список избранных треков
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    tracks:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Track"
+                "401":
+                    description: Не авторизован
+
+    /music/me/favorites/{trackId}:
+        delete:
+            summary: Удалить трек из избранного
+            parameters:
+                - $ref: "#/components/parameters/TrackId"
+            responses:
+                "204":
+                    description: Удалено из избранного
+                "404":
+                    description: Не найдено
+                "401":
+                    description: Не авторизован
+
+    /music/{userId}/favorites:
+        get:
+            summary: Получить избранное пользователя
+            parameters:
+                - $ref: "#/components/parameters/UserId"
+            responses:
+                "200":
+                    description: Список избранных треков
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    tracks:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Track"
+
+    /music/playlists:
+        post:
+            summary: Создать плейлист
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [title]
+                            properties:
+                                title:
+                                    type: string
+                                    maxLength: 64
+                                    description: Название плейлиста
+                                description:
+                                    type: string
+                                    maxLength: 256
+                                    description: Описание
+                                trackIds:
+                                    type: array
+                                    items:
+                                        $ref: "#/components/schemas/UUID"
+            responses:
+                "201":
+                    description: Плейлист создан
+
+    /music/playlists/{playlistId}:
+        patch:
+            summary: Обновить плейлист
+            parameters:
+                - $ref: "#/components/parameters/PlaylistId"
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UpdatePlaylist"
+            responses:
+                "200":
+                    description: Обновлено
+
+        get:
+            summary: Получить плейлист
+            parameters:
+                - $ref: "#/components/parameters/PlaylistId"
+            responses:
+                "200":
+                    description: Данные плейлиста
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Playlist"
+
+        delete:
+            summary: Удалить плейлист
+            parameters:
+                - $ref: "#/components/parameters/PlaylistId"
+            responses:
+                "204":
+                    description: Плейлист удалён
+
+    /music/me/playlists:
+        get:
+            summary: Получить свои плейлисты
+            responses:
+                "200":
+                    description: Список плейлистов
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    playlists:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Playlist"
+
+    /music/{userId}/playlists:
+        get:
+            summary: Получить плейлисты пользователя
+            parameters:
+                - $ref: "#/components/parameters/UserId"
+            responses:
+                "200":
+                    description: Список плейлистов
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    playlists:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Playlist"
+
+    /music/albums:
+        post:
+            summary: Создать альбом
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [title]
+                            properties:
+                                title:
+                                    type: string
+                                    maxLength: 64
+                                    description: Название альбома
+                                description:
+                                    type: string
+                                    maxLength: 256
+                                    description: Описание
+                                trackIds:
+                                    type: array
+                                    items:
+                                        $ref: "#/components/schemas/UUID"
+            responses:
+                "201":
+                    description: Альбом создан
+
+    /music/albums/{albumId}:
+        patch:
+            summary: Обновить альбом
+            parameters:
+                - $ref: "#/components/parameters/AlbumId"
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UpdateAlbum"
+            responses:
+                "200":
+                    description: Обновлено
+
+        get:
+            summary: Получить альбом
+            parameters:
+                - $ref: "#/components/parameters/AlbumId"
+            responses:
+                "200":
+                    description: Данные альбома
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Album"
+
+        delete:
+            summary: Удалить альбом
+            parameters:
+                - $ref: "#/components/parameters/AlbumId"
+            responses:
+                "204":
+                    description: Альбом удалён
+
+    /music/me/albums:
+        get:
+            summary: Получить свои альбомы
+            responses:
+                "200":
+                    description: Список альбомов
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    albums:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Album"
+
+    /music/{userId}/albums:
+        get:
+            summary: Получить альбомы пользователя
+            parameters:
+                - $ref: "#/components/parameters/UserId"
+            responses:
+                "200":
+                    description: Список альбомов
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    albums:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/Album"
+
+components:
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+
+    parameters:
+        TrackId:
+            name: trackId
+            in: path
+            required: true
+            schema:
+                $ref: "#/components/schemas/UUID"
+
+        PlaylistId:
+            name: playlistId
+            in: path
+            required: true
+            schema:
+                $ref: "#/components/schemas/UUID"
+
+        AlbumId:
+            name: albumId
+            in: path
+            required: true
+            schema:
+                $ref: "#/components/schemas/UUID"
+
+        UserId:
+            name: userId
+            in: path
+            required: true
+            schema:
+                $ref: "#/components/schemas/UUID"
+
+    schemas:
+        UUID:
+            type: string
+            format: uuid
+
+        Track:
+            type: object
+            properties:
+                trackId:
+                    $ref: "#/components/schemas/UUID"
+                title:
+                    type: string
+                creatorId:
+                    $ref: "#/components/schemas/UUID"
+                creatorUsername:
+                    type: string
+                    description: Имя пользователя, загрузившего трек
+                duration:
+                    type: number
+                    description: Длительность в секундах
+                status:
+                    type: string
+                    enum: [processing, ready]
+                bucketName:
+                    type: string
+                    description: S3/MinIO bucket with DASH assets
+                objectPrefix:
+                    type: string
+                    description: Prefix containing DASH manifest and segments
+                manifestObjectKey:
+                    type: string
+                    description: Object key for the DASH MPD manifest
+                manifestUrl:
+                    type: string
+                    format: uri
+                    description: Public URL for DASH playback manifest
+
+        Playlist:
+            type: object
+            properties:
+                playlistId:
+                    $ref: "#/components/schemas/UUID"
+                title:
+                    type: string
+                description:
+                    type: string
+                creatorId:
+                    $ref: "#/components/schemas/UUID"
+                trackIds:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/UUID"
+
+        UpdatePlaylist:
+            type: object
+            properties:
+                title:
+                    type: string
+                description:
+                    type: string
+                trackIds:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/UUID"
+
+        Album:
+            type: object
+            properties:
+                albumId:
+                    $ref: "#/components/schemas/UUID"
+                title:
+                    type: string
+                description:
+                    type: string
+                creatorId:
+                    $ref: "#/components/schemas/UUID"
+                trackIds:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/UUID"
+
+        UpdateAlbum:
+            type: object
+            properties:
+                title:
+                    type: string
+                description:
+                    type: string
+                trackIds:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/UUID"

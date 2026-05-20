@@ -1,0 +1,19 @@
+services:
+  backend:
+    build:
+      context: ./
+    container_name: profiles-backend-test
+    env_file:
+      - .env.test
+    ports:
+      - '7003:7003'
+  postgres:
+    image: postgres:15-alpine
+    container_name: profiles-postgres-test-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${PROFILES_DB_DATABASE}
+      POSTGRES_USER: ${PROFILES_DB_USERNAME}
+      POSTGRES_PASSWORD: ${PROFILES_DB_PASSWORD}
+    ports:
+      - '7103:5432'
